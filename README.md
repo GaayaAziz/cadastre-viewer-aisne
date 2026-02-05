@@ -666,3 +666,539 @@ Ce projet a été réalisé dans le cadre d'un exercice de recrutement technique
 ---
 
 **Développé avec ❤️ pour Adapt AI**
+
+
+# 🌱 Feature: AI-Powered Decarbonation Reports
+
+Extension du Cadastre Viewer Aisne (02) avec génération automatique de rapports de décarbonation par Intelligence Artificielle.
+
+[![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-blue.svg)](https://ai.google.dev/)
+[![PDFKit](https://img.shields.io/badge/PDFKit-0.15-green.svg)](https://pdfkit.org/)
+
+---
+
+## 📋 Table des matières
+
+- [Vue d'ensemble](#-vue-densemble)
+- [Fonctionnalités](#-fonctionnalités)
+- [Architecture](#-architecture)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Utilisation](#-utilisation)
+- [Structure technique](#-structure-technique)
+- [Exemple de rapport généré](#-exemple-de-rapport-généré)
+- [Limitations et avertissements](#-limitations-et-avertissements)
+- [Développement](#-développement)
+- [Contact](#-contact)
+
+---
+
+## 🎯 Vue d'ensemble
+
+Cette fonctionnalité étend l'application Cadastre Viewer avec la génération automatique de **rapports de décarbonation personnalisés** pour l'immobilier tertiaire.
+
+### Workflow complet
+
+1. **Sélection parcelle** : L'utilisateur clique sur une parcelle cadastrale
+2. **Enrichissement données** : Récupération automatique MAJIC + SIRENE
+3. **Génération IA** : Analyse par Google Gemini 2.5 Flash
+4. **Export PDF** : Téléchargement d'un rapport professionnel de 3-4 pages
+
+### Contenu du rapport
+
+- 📊 **Empreinte carbone estimée** (en tCO2e/an)
+- 🎯 **Recommandations prioritaires** (isolation, CVC, ENR, GTB)
+- 💰 **Impact économique** (économies estimées en €/an et % de réduction CO2)
+- 🏦 **Aides financières** (CEE, Eco-PTZ, Fonds chaleur ADEME)
+- 📅 **Timeline de mise en œuvre** (phasage sur 12-24 mois)
+- 📝 **Analyse détaillée** (diagnostic et plan d'action)
+
+---
+
+## ✨ Fonctionnalités
+
+### 🤖 Analyse IA avec Gemini
+
+- **Modèle** : Gemini 2.5 Flash (Google)
+- **Sortie structurée** : JSON schema validation
+- **Température** : 0.3 (cohérence maximale)
+- **Contexte d'analyse** :
+  - Surface de la parcelle (m²)
+  - Commune et département
+  - Activité du propriétaire (code NAF + libellé)
+  - Effectifs de l'entreprise
+  - Dénomination sociale
+
+### 📄 Génération PDF professionnelle
+
+- **Bibliothèque** : PDFKit
+- **Design** : Charte graphique ADAPT AI
+- **Contenu** :
+  - En-tête et pied de page sur chaque page
+  - Logo ADAPT AI (automatique)
+  - Sections colorées et structurées
+  - Mise en page responsive (gestion automatique des sauts de page)
+- **Taille** : 3-4 pages A4
+
+### 🔄 Système de fallback robuste
+
+En cas d'indisponibilité de l'API Gemini, le système génère automatiquement un **rapport par défaut** avec des estimations déterministes basées sur la surface.
+
+---
+
+## 🏗 Architecture
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Frontend (React)                         │
+│  - DecarbonationReportButton.tsx                           │
+│    └─► Bouton "Générer Rapport Décarbonation"             │
+│    └─► POST /reports/generate                              │
+│    └─► Téléchargement automatique du PDF                  │
+└────────────────────┬────────────────────────────────────────┘
+                     │ HTTP POST (JSON)
+                     │ { parcelData, ownerData }
+                     ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   Backend (NestJS)                          │
+│  ┌───────────────────────────────────────────────────────┐ │
+│  │ ReportsModule                                         │ │
+│  │  ├─► ReportsController                               │ │
+│  │  │    └─► POST /reports/generate                     │ │
+│  │  │                                                    │ │
+│  │  ├─► ReportsService (orchestrateur)                  │ │
+│  │  │    └─► Coordonne GeminiService + PdfService       │ │
+│  │  │                                                    │ │
+│  │  ├─► GeminiService                                   │ │
+│  │  │    ├─► Google GenAI SDK                           │ │
+│  │  │    ├─► Prompt engineering                         │ │
+│  │  │    ├─► JSON schema validation                     │ │
+│  │  │    └─► Fallback analysis (si API KO)              │ │
+│  │  │                                                    │ │
+│  │  └─► PdfService                                      │ │
+│  │       ├─► PDFKit generator                           │ │
+│  │       ├─► Header/footer system                       │ │
+│  │       ├─► Section layouts                            │ │
+│  │       └─► Logo + charte graphique ADAPT AI          │ │
+│  └───────────────────────────────────────────────────────┘ │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+                     ├──────► Google Gemini API
+                     │        (ai.google.dev)
+                     │
+                     └──────► PDF Buffer ──► Téléchargement client
+```
+
+---
+
+## ⚙️ Prérequis
+
+En plus des prérequis du projet principal :
+
+- **Clé API Google Gemini** : Gratuite sur [Google AI Studio](https://aistudio.google.com/app/apikey)
+- **Node.js** ≥ 18 (déjà requis pour le projet principal)
+
+---
+
+## 📦 Installation
+
+### 1. Cloner le repository
+
+Si ce n'est pas déjà fait :
+```bash
+git clone https://github.com/GaayaAziz/cadastre-viewer-aisne.git
+cd cadastre-viewer-aisne
+```
+
+### 2. Installer les dépendances backend
+
+Les nouvelles dépendances sont déjà incluses dans `package.json` :
+```bash
+cd backend
+npm install
+```
+
+**Nouvelles dépendances ajoutées :**
+- `@google/genai` : SDK officiel Google Gemini
+- `pdfkit` : Génération de PDFs
+- `@types/pdfkit` : Types TypeScript pour PDFKit
+
+### 3. Ajouter le logo ADAPT AI
+
+Créez le dossier `assets` à la racine du backend et placez-y le logo :
+```bash
+mkdir -p backend/assets
+```
+
+Copiez votre fichier `adapt-logo.png` dans `backend/assets/`.
+
+> **Note :** Si le logo est absent, le système utilise un fallback texte automatique.
+
+---
+
+## 🔧 Configuration
+
+### 1. Variables d'environnement
+
+Ajoutez ces variables dans `backend/.env` :
+```properties
+# Gemini API Configuration
+GEMINI_API_KEY=votre_cle_api_gemini_ici
+GEMINI_MODEL=gemini-2.5-flash  # optionnel, défaut: gemini-2.5-flash
+```
+
+### 2. Obtenir une clé API Gemini (gratuit)
+
+1. Allez sur [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Connectez-vous avec votre compte Google
+3. Cliquez sur **"Get API key"** → **"Create API key"**
+4. Copiez la clé générée
+5. Collez-la dans `GEMINI_API_KEY=...`
+
+**Quotas gratuits :**
+- 15 requêtes/minute
+- 1 500 requêtes/jour
+- 1 million tokens/jour
+
+---
+
+## 🚀 Utilisation
+
+### Démarrer l'application
+
+**Backend :**
+```bash
+cd backend
+npm run start:dev
+```
+
+**Frontend :**
+```bash
+cd frontend
+npm run dev
+```
+
+### Générer un rapport
+
+1. Ouvrez l'application : http://localhost:5173
+2. **Cliquez sur une parcelle** ayant un propriétaire personne morale (avec SIREN)
+3. Dans la popup, attendez le chargement des **données enrichies SIRENE**
+4. Un bouton **"🌱 Générer Rapport Décarbonation"** apparaît
+5. Cliquez dessus
+6. Le rapport PDF se télécharge automatiquement
+
+**Nom du fichier généré :**
+```
+rapport-decarbonation-{IDU}-{timestamp}.pdf
+```
+
+Exemple : `rapport-decarbonation-027531000A0134-1738779234567.pdf`
+
+---
+
+## 📁 Structure technique
+
+### Nouveaux fichiers ajoutés
+```
+backend/
+├── src/
+│   ├── reports/                          # Module Reports
+│   │   ├── reports.module.ts             # Configuration NestJS
+│   │   ├── reports.controller.ts         # Endpoint POST /reports/generate
+│   │   └── reports.service.ts            # Orchestrateur (Gemini + PDF)
+│   │
+│   ├── gemini/                           # Services IA et PDF
+│   │   ├── gemini.service.ts             # Intégration Google Gemini
+│   │   └── pdf.service.ts                # Génération PDFKit
+│   │
+│   └── main.ts                           # ⚠️ MODIFIÉ : body parser 50MB
+│
+├── assets/                               # Assets statiques
+│   └── adapt-logo.png                    # Logo ADAPT AI (100-150px width)
+│
+└── .env                                  # ⚠️ MODIFIÉ : + GEMINI_API_KEY
+
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── DecarbonationReportButton.tsx # Bouton génération rapport
+│   │   └── ParcelPopup.tsx               # ⚠️ MODIFIÉ : + bouton rapport
+│   │
+│   └── Types.ts                          # ⚠️ MODIFIÉ : types communs
+```
+
+### Endpoints API
+```
+POST /reports/generate
+Content-Type: application/json
+
+Body:
+{
+  "parcelData": {
+    "idu": "027531000A0134",
+    "nom_com": "LAON",
+    "section": "A",
+    "numero": "134",
+    "contenance": 5000
+  },
+  "ownerData": {
+    "siren": "123456789",
+    "denomination": "EXEMPLE SAS",
+    "sirenData": {
+      "denomination": "EXEMPLE SAS",
+      "activitePrincipaleUniteLegale": "68.20A",
+      "libelleActivitePrincipale": "Location de logements",
+      "trancheEffectifsUniteLegale": "20 à 49 salariés",
+      ...
+    }
+  }
+}
+
+Response: 200 OK
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="rapport-..."
+[PDF Buffer]
+```
+
+---
+
+## 📊 Exemple de rapport généré
+
+### Page 1 - Couverture et synthèse
+```
+┌────────────────────────────────────────────┐
+│ [LOGO ADAPT AI]  Accélérez la décarbonation│
+│━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                            │
+│     Rapport de Décarbonation              │
+│  Analyse IA pour l'immobilier tertiaire   │
+│                                            │
+│ ═══════════════════════════════════════   │
+│ INFORMATIONS PARCELLE                      │
+│ ───────────────────────────────────────   │
+│ IDU: 027531000A0134                       │
+│ Commune: LAON                             │
+│ Section: A                                │
+│ Surface: 5 000 m²                         │
+│                                            │
+│ ═══════════════════════════════════════   │
+│ PROPRIÉTAIRE                               │
+│ ───────────────────────────────────────   │
+│ Dénomination: EXEMPLE SAS                 │
+│ SIREN: 123456789                          │
+│ Activité: Location de logements (68.20A)  │
+│ Effectifs: 20 à 49 salariés               │
+└────────────────────────────────────────────┘
+```
+
+### Page 2 - Analyse carbone et recommandations
+```
+┌────────────────────────────────────────────┐
+│ ═══════════════════════════════════════   │
+│ EMPREINTE CARBONE ACTUELLE                 │
+│ ───────────────────────────────────────   │
+│ Environ 250 tonnes CO2e/an pour une       │
+│ surface de 5 000 m². Cette estimation     │
+│ prend en compte le chauffage, la          │
+│ climatisation et l'électricité...         │
+│                                            │
+│ ═══════════════════════════════════════   │
+│ RECOMMANDATIONS PRIORITAIRES               │
+│ ───────────────────────────────────────   │
+│ 1. Isolation thermique renforcée des      │
+│    parois et de la toiture (ITE)          │
+│                                            │
+│ 2. Remplacement du système CVC par        │
+│    pompe à chaleur haute performance      │
+│                                            │
+│ 3. Installation photovoltaïque 50 kWc     │
+│    en autoconsommation                     │
+│                                            │
+│ 4. Mise en place d'une GTB connectée      │
+│    pour pilotage intelligent              │
+└────────────────────────────────────────────┘
+```
+
+### Page 3 - Impact économique et aides
+```
+┌────────────────────────────────────────────┐
+│ ═══════════════════════════════════════   │
+│ IMPACT ÉCONOMIQUE                          │
+│ ───────────────────────────────────────   │
+│ 💰 Économies estimées                     │
+│    45 000 à 60 000 €/an sur facture       │
+│    énergétique (-40%)                     │
+│                                            │
+│ 🌱 Réduction CO2 estimée                  │
+│    100 à 125 tonnes CO2e/an (-45%)        │
+│                                            │
+│ ═══════════════════════════════════════   │
+│ AIDES FINANCIÈRES DISPONIBLES              │
+│ ───────────────────────────────────────   │
+│ • CEE (Certificats d'Économies d'Énergie) │
+│   jusqu'à 80 000€                         │
+│                                            │
+│ • Éco-prêt à taux zéro jusqu'à 300 000€  │
+│                                            │
+│ • Fonds chaleur ADEME (pompe à chaleur)   │
+└────────────────────────────────────────────┘
+```
+
+---
+
+## ⚠️ Limitations et avertissements
+
+### 🔴 Avertissement important
+
+> **Ce rapport est généré automatiquement par Intelligence Artificielle à titre indicatif.**
+>
+> Les estimations d'empreinte carbone, d'économies et de réduction CO2 sont basées sur :
+> - La **surface de la parcelle** uniquement
+> - L'**activité déclarée** du propriétaire (NAF)
+> - Des **moyennes statistiques** du secteur tertiaire
+>
+> **Données manquantes critiques :**
+> - ❌ Consommation énergétique réelle (kWh/an)
+> - ❌ Type de chauffage/climatisation actuel
+> - ❌ Année de construction
+> - ❌ Diagnostic de Performance Énergétique (DPE)
+> - ❌ Isolation actuelle
+> - ❌ Usage réel du bâtiment (bureaux, entrepôt, commerce...)
+
+### 📊 Précision des estimations
+
+| Métrique | Méthode de calcul | Fiabilité |
+|----------|------------------|-----------|
+| **Empreinte carbone** | Surface × 0.05 tCO2e/m² | ⚠️ Faible (±50%) |
+| **Économies €/an** | % statistique activité | ⚠️ Moyenne (±40%) |
+| **Réduction CO2** | % potentiel théorique | ⚠️ Moyenne (±35%) |
+| **Recommandations** | Analyse IA contextuelle | ✅ Bonne (pertinence) |
+| **Aides financières** | Base réglementaire FR | ✅ Élevée |
+
+### 🎯 Usage recommandé
+
+Ce rapport doit être utilisé comme :
+- ✅ **Point de départ** pour une réflexion stratégique
+- ✅ **Outil de sensibilisation** pour les décideurs
+- ✅ **Base de discussion** avec un bureau d'études
+
+**Il ne remplace PAS :**
+- ❌ Un audit énergétique réglementaire
+- ❌ Une étude de faisabilité technique
+- ❌ Un DPE tertiaire officiel
+- ❌ Un plan de financement détaillé
+
+### 🤖 Limitations de l'IA
+
+**Gemini 2.5 Flash est un LLM généraliste, pas un modèle spécialisé en énergétique.**
+
+Pour des prédictions fiables, il faudrait :
+- Un modèle ML entraîné sur des données réelles de consommation
+- Des features enrichies (météo, occupation, équipements, factures...)
+- Validation par des experts thermiciens
+
+### 🔄 Système de fallback
+
+Si l'API Gemini est indisponible ou retourne une erreur :
+- ✅ Le système génère automatiquement un rapport par défaut
+- ✅ Basé sur des calculs déterministes (surface × coefficients)
+- ✅ Le PDF reste téléchargeable sans erreur
+
+---
+
+## 🛠 Développement
+
+### Structure du code
+
+**GeminiService** (`backend/src/gemini/gemini.service.ts`)
+- Gère l'appel à l'API Google Gemini
+- Prompt engineering optimisé pour le secteur tertiaire français
+- JSON schema validation stricte (7 champs obligatoires)
+- Fallback automatique si API KO
+
+**PdfService** (`backend/src/gemini/pdf.service.ts`)
+- Génération PDF avec PDFKit
+- Système header/footer avec `bufferPages: true`
+- Positionnement absolu (évite les pages blanches)
+- Gestion automatique des sauts de page
+
+**ReportsService** (`backend/src/reports/reports.service.ts`)
+- Orchestrateur simple
+- Appelle Gemini → récupère JSON
+- Appelle PdfService → récupère Buffer
+- Retourne le PDF au controller
+
+### Configuration Gemini
+```typescript
+const response = await this.ai.models.generateContent({
+  model: 'gemini-2.5-flash',
+  contents: prompt,
+  config: {
+    responseMimeType: 'application/json',  // Force JSON
+    responseJsonSchema: schema,            // Validation stricte
+    temperature: 0.3,                      // Cohérence
+    maxOutputTokens: 8192,                 // Évite la troncature
+  },
+});
+```
+
+### Prompt engineering
+
+Le prompt inclut :
+- **Contexte métier** : expert décarbonation tertiaire France
+- **Contraintes techniques** : JSON strict, ordres de grandeur réalistes
+- **Domaines couverts** : enveloppe, CVC, ENR, GTB, quick wins
+- **Timeline** : 12-24 mois phasés
+- **Localisation** : département Aisne (02)
+
+### Tests manuels
+```bash
+# Tester le endpoint directement
+curl -X POST http://localhost:3000/reports/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "parcelData": {
+      "idu": "027531000A0134",
+      "nom_com": "LAON",
+      "section": "A",
+      "numero": "134",
+      "contenance": 5000
+    },
+    "ownerData": {
+      "siren": "123456789",
+      "sirenData": {
+        "denomination": "TEST SAS",
+        "activitePrincipaleUniteLegale": "68.20A"
+      }
+    }
+  }' \
+  --output rapport-test.pdf
+```
+
+### Variables d'environnement optionnelles
+```properties
+# Changer de modèle Gemini (si accès Gemini Pro/Ultra)
+GEMINI_MODEL=gemini-2.0-pro
+
+# Augmenter la limite body parser (si rapports très volumineux)
+# Déjà à 50MB par défaut dans main.ts
+```
+
+---
+
+## 📧 Contact
+
+Pour toute question concernant cette fonctionnalité :
+
+**Email :** azizgaaya50@gmail.com
+
+---
+
+## 🙏 Remerciements
+
+- **Google AI** pour l'API Gemini gratuite
+- **PDFKit** pour la génération de PDFs en Node.js
+
+---
+
+**Développé avec 🌱 pour ADAPT AI**

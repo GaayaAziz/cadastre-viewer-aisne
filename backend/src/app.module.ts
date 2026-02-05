@@ -5,6 +5,7 @@ import { ParcellesModule } from './parcelles/parcelles.module';
 import { ConfigModule } from '@nestjs/config';
 import { MajicModule } from './majic/majic.module';
 import { DatabaseModule } from './database/database.module';
+import { ReportsModule } from './reports/reports.module';
 
 
 @Module({
@@ -14,6 +15,7 @@ import { DatabaseModule } from './database/database.module';
       isGlobal: true,
     }),
     MajicModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

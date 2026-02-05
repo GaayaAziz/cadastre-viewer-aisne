@@ -1,4 +1,6 @@
 import type { OwnerInfo } from "../Types";
+import DecarbonationReportButton from "./DecarbonationReportButton";
+
 
 interface ParcelPopupProps {
   parcelProps: any;
@@ -472,6 +474,8 @@ export default function ParcelPopup({
                 📡 Source: {owner.sirenData.source}
               </div>
             </div>
+            {/* NOUVEAU : Bouton de génération de rapport IA */}
+            <DecarbonationReportButton parcelProps={parcelProps} owner={owner} />
           </div>
         )}
       </div>
