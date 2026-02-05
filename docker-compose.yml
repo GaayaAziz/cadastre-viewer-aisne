@@ -1,0 +1,23 @@
+services:
+  db:
+    # PostgreSQL 16 avec extension PostGIS (géospatial), utilisé pour stocker les parcelles cadastrales.
+    image: postgis/postgis:16-3.4
+    container_name: adapt_db
+
+    # Identifiants et base utilisés par l'application (backend NestJS) via DATABASE_URL.
+    environment:
+      POSTGRES_USER: adapt
+      POSTGRES_PASSWORD: adapt
+      POSTGRES_DB: cadastre
+
+    # Expose PostgreSQL sur la machine hôte pour le backend local et les imports GDAL/ogr2ogr.
+    ports:
+      - "5432:5432"
+
+    # Volume persistant : conserve les données Postgres entre les redémarrages du container.
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  # Volume Docker géré automatiquement (stockage persistant de la base).
+  db_data:

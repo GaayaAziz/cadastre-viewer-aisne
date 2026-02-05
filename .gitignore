@@ -1,0 +1,48 @@
+# Dump SQL (sera dans GitHub Release)
+cadastre.dump
+*.dump
+*.sql
+
+# Données brutes cadastrales
+data/
+pci*/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Build outputs
+backend/dist/
+frontend/dist/
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
